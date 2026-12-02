@@ -571,8 +571,10 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
   const shouldFloat = isFocused || hasValue || (isFloating && !!placeholder) || (isOutlined && !!placeholder);
   const showOutlinedFloated = getShowOutlinedFloated(isOutlined, label, shouldFloat, isFocused, hasValue);
 
+  const isPillRadius = radius === "full" || radius === "8xl";
   const radiusClass = resolvedVariant === "underlined" ? "rounded-none" : getRadiusClass(radius);
-  const menuRadiusClass = resolvedVariant === "underlined" ? "rounded-none" : (radius === "full" ? getRadiusClass("xl") : getRadiusClass(radius));
+  const menuRadiusClass = resolvedVariant === "underlined" ? "rounded-none" : (isPillRadius ? getRadiusClass("xl") : getRadiusClass(radius));
+  const optionRadiusClass = isPillRadius ? getRadiusClass("lg") : getRadiusClass(radius);
 
   const variantConfigs = {
     flat: getInputVariantClasses("flat", color as FieldColor),
@@ -881,24 +883,24 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
               }}
               unstyled
               classNames={{
-                container: () => "w-full h-full min-w-0",
+                container: () => `w-full h-full min-w-0 ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"}`,
 
                 control: () =>
-                  `flex flex-row items-center w-full min-w-0 overflow-hidden cursor-pointer bg-transparent ${isInside ? sz.insideHeight : sz.outsideHeight} ${sz.px} ${sz.pb}`,
+                  `flex flex-row items-center w-full min-w-0 overflow-hidden ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"} bg-transparent ${isInside ? sz.insideHeight : sz.outsideHeight} ${sz.px} ${sz.pb}`,
 
                 placeholder: () =>
-                  `${fieldPlaceholderClasses} select-none truncate`,
+                  `${fieldPlaceholderClasses} select-none truncate ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"}`,
 
                 singleValue: () =>
-                  `${fieldValueClasses} ${focusTextColors.default} truncate`,
+                  `${fieldValueClasses} ${focusTextColors.default} truncate ${isDisabled ? "cursor-not-allowed" : "!cursor-pointer"}`,
 
                 valueContainer: () =>
-                  `flex flex-row !flex-nowrap items-center gap-1 flex-1 min-w-0 w-0 overflow-hidden ${isInside && isFloating && shouldFloat ? sz.ptInside : ""}`,
+                  `flex flex-row !flex-nowrap items-center gap-1 flex-1 min-w-0 w-0 overflow-hidden cursor-pointer ${isInside && isFloating && shouldFloat ? sz.ptInside : ""}`,
 
                 input: ({ selectProps }) =>
                   isMulti && hasValue && !selectProps.menuIsOpen && !isFocused
-                    ? "w-0 min-w-0 max-w-0 p-0 m-0 opacity-0 flex-shrink"
-                    : `${fieldValueClasses} ${focusTextColors.default} outline-none min-w-[2ch] max-w-[40%] flex-shrink`,
+                    ? "w-0 min-w-0 max-w-0 p-0 m-0 opacity-0 flex-shrink cursor-pointer"
+                    : `${fieldValueClasses} ${focusTextColors.default} outline-none min-w-[2ch] max-w-[40%] flex-shrink cursor-pointer`,
 
                 indicatorsContainer: () => "flex items-center gap-1 shrink-0 flex-none pl-1 relative z-10",
 
@@ -908,7 +910,7 @@ const SelectDropdown: React.FC<SelectDropdownProps> = ({
                 menuList: () => "py-1 px-1 flex flex-col gap-0.5",
 
                 option: ({ isFocused: optFocused, isDisabled }) =>
-                  `px-3 py-2 ${getRadiusClass()} transition-colors duration-150
+                  `px-3 py-2 ${optionRadiusClass} transition-colors duration-150
                   ${isDisabled
                     ? "cursor-not-allowed text-neutral-400 dark:text-neutral-600"
                     : "cursor-pointer text-neutral-800 dark:text-neutral-200"
